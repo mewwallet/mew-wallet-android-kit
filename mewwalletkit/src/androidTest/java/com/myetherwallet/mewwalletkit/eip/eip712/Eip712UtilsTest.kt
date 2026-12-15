@@ -508,7 +508,7 @@ class Eip712UtilsTest {
 
     @Test
     fun testRarible1() {
-        val expected = "0xfbd15209f31f35061a6fa7fdfe541e5335b0d1d2367815c7e67caaeb4e6969483490718a48f7e899f326724ccb8351e9b5cbf1827083375f6f43d82fc3d4b0821b"
+        val expected = "0xcf4af56a296241b2e180e81bc867b37d03137b57eb6aab8ad7055304feb229c0684de2aef342a08c87a10a9a545bfb662b2c84f499f1cbe841d8b415400061501c"
         val privateKey = "cow".toByteArray().keccak256()
         val signature = hashAndSign(rarible1, privateKey)
         Assert.assertEquals(expected, signature)

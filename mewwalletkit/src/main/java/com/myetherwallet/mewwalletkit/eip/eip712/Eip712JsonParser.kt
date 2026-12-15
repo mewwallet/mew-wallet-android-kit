@@ -54,7 +54,29 @@ class Eip712JsonParser(private val jsonAdapter: Eip712JsonAdapter) {
             }
             Parameter712(name = typeParam.name, value = type712)
         }
-        return Struct712(typeName = typeName, parameters = innerParams)
+        return Struct712(typeName = typeName, parameters = innerParams, encodedType = encodeType(typeName, typeSpec))
+    }
+
+    /**
+     * The type followed by all the structs it refers to, sorted by name. They come from the description and not from the
+     * values, because items of an array belong to the type even when the array is empty.
+     */
+    private fun encodeType(typeName: String, typeSpec: Map<String, List<Eip712JsonAdapter.Parameter>>): String {
+        val referenced = collectStructs(typeName, typeSpec) - typeName
+        return (listOf(typeName) + referenced.sorted()).joinToString(separator = "") { name ->
+            typeSpec.getValue(name).joinToString(separator = ",", prefix = "$name(", postfix = ")") { "${it.type} ${it.name}" }
+        }
+    }
+
+    private fun collectStructs(
+        type: String,
+        typeSpec: Map<String, List<Eip712JsonAdapter.Parameter>>,
+        found: MutableSet<String> = mutableSetOf(),
+    ): Set<String> {
+        val name = type.substringBefore("[")
+        val fields = typeSpec[name]
+        if (fields != null && found.add(name)) fields.forEach { collectStructs(it.type, typeSpec, found) }
+        return found
     }
 
     private fun buildLiteral(typeParam: Eip712JsonAdapter.Parameter, values: Map<String, Any>): Literal712 {
